@@ -195,8 +195,49 @@ header{box-shadow:0 5px 0 #00000055,0 10px 18px #00000050}
 #dl .empty{grid-column:1/-1;padding:26px;text-align:center;color:var(--mu);background:var(--pn);border-radius:14px}
 #dside{background:var(--pn);border-radius:14px;padding:12px 14px;position:sticky;top:56px}
 </style>
+<style id="bfix">
+/* battle prompts: list-style */
+#dg .bx{width:min(980px,96vw);padding:20px 22px;border-radius:20px}
+#dg .bx h3{font-size:20px;font-weight:900;margin:0 0 6px;padding-bottom:8px;border-bottom:3px solid #1e6bff}
+#dg .its{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:12px;margin:14px 0}
+#dg .it{width:auto;background:#fff;border:0;border-radius:12px;overflow:hidden;box-shadow:0 6px 0 #8a8a8a,0 12px 18px #00000055,inset 0 1px 0 #fff;transition:transform .15s,box-shadow .15s;font-size:11px}
+#dg .it:hover{transform:translateY(-5px);box-shadow:0 9px 0 #1e6bff,0 20px 24px #00000055}
+#dg .it img,#dg .it .bk{border-radius:0;display:block;width:100%}
+#dg .it .ti{padding:5px 8px 7px;background:linear-gradient(#fff,#e2e2e2);color:#151515;min-height:24px}
+#dg .it .ti b{display:block;font-size:12px;font-weight:900;white-space:normal}
+#dg .it.on,#dg .it.on.mo,#dg .it.on.eo{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd24a,0 0 18px 6px #ffd24a}
+#dg .it.mo{box-shadow:0 6px 0 #5aa0ff,0 12px 18px #00000055}#dg .it.eo{box-shadow:0 6px 0 #ff6b7a,0 12px 18px #00000055}
+#dg .it.mo .ti b{color:#1c5fb8}#dg .it.eo .ti b{color:#c4122f}
+#dg .it.tx{grid-column:1/-1;border-radius:12px;padding:0}#dg .it.tx .ti{padding:12px 16px;background:linear-gradient(#fff,#ececec)}#dg .it.tx .ti b{font-size:15px}
+#dg .it.tx.on{background:#1e6bff}#dg .it.tx.on .ti{background:#1e6bff;color:#fff}#dg .it.tx.on::after{display:none}
+#dg .row{gap:10px;margin-top:12px;justify-content:flex-end}
+#dg .row button{padding:11px 26px;font-size:16px}
+#dg #o1{background:#1e6bff;color:#fff}
+/* battle sidebar: dark-theme panels */
+#sd{background:var(--pn)}
+#sd #if,#sd #pv,#sd #lg{background:var(--p2);color:var(--tx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 3px 0 #0006}
+#sd #if{padding:8px 10px;font-size:14px;color:#ffd24a;font-weight:800}
+#sd #pv{padding:8px;margin-top:8px}#sd #pv:empty{display:none}
+#sd #pv img{border-radius:4.2%/3%;box-shadow:0 5px 12px #0008;margin-bottom:6px}
+#sd #pv b{font-size:15px;font-weight:900;color:#fff}
+#sd #pv .fx{color:var(--tx);font-size:13px}#sd #pv div{color:var(--mu)}#sd #pv .fx{color:var(--tx)}
+#sd #lg{padding:8px 10px;color:#c9d0de}
+#sd #ac{gap:8px}#sd #ac button:not(.mini){flex:1 1 100%;border-radius:12px}
+</style>
+<style id="slvcss">
+#slv{position:fixed;inset:0;background:#000b;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px}#slv[hidden]{display:none}
+#slv .sbx{background:var(--pn);border:1px solid var(--bd);border-radius:18px;padding:20px 24px;width:min(460px,96vw);text-align:center;box-shadow:0 16px 40px #000a}
+#slv h3{margin:0 0 6px;font-size:20px;font-weight:900;padding-bottom:8px;border-bottom:3px solid #1e6bff}
+#slv .sbd{color:var(--mu);font-size:12px;margin:8px 0 12px}
+#slv .spv{display:flex;justify-content:center;margin:6px 0 14px}
+#slv .sc{width:170px;aspect-ratio:1300/1816;border-radius:4.2%/3%;background:var(--back) center/cover;box-shadow:0 8px 20px #000a;border:2px solid #fff3}
+#slv .row{justify-content:center;gap:10px}#slv .row button,#slv .sfile{padding:10px 18px;font-size:15px}
+#slv .sfile{display:inline-block;border-radius:10px;background:#1e6bff;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #0a3a99}
+#slv .sm{min-height:18px;margin-top:10px;font-size:12px;color:#ffd24a}
+</style>
 </head><body>
-<header><b>デュエマ</b><button class="tab on" data-v="L">一覧</button><button class="tab" data-v="K">デッキ</button><button class="tab" data-v="B">対戦</button><span id="hs" style="margin-left:auto;color:var(--mu)"></span></header>
+<header><b>デュエマ</b><button class="tab on" data-v="L">一覧</button><button class="tab" data-v="K">デッキ</button><button class="tab" data-v="B">対戦</button><span id="hs" style="margin-left:auto;color:var(--mu)"></span><button id="slvb" title="カードの裏面（スリーブ）を設定">🂠 スリーブ</button></header>
+<div id="slv" hidden><div class="sbx"><h3>スリーブ設定</h3><div class="sbd">カードの裏面に使う画像を選べます。この端末の画面だけに反映され、ブラウザに保存されます。</div><div class="spv"><div class="sc" id="spc"></div></div><div class="row"><label class="sfile">画像を選ぶ<input type="file" id="sfi" accept="image/*" hidden></label><button id="srs">初期に戻す</button><button id="scl">閉じる</button></div><div class="sm" id="sms"></div></div></div>
 <div class="v" id="L"><div class="row"><input id="q" placeholder="名前・種族・効果で検索"><select id="fc"><option value="">全文明</option><option>火<option>水<option>自然<option>光<option>闇<option>無色</select><select id="fk"><option value="">全種類</option><option>クリーチャー<option>進化<option>呪文<option>クロスギア<option>D2フィールド</select><select id="fs"><option value="c">コスト順</option><option value="n">名前順</option></select><b id="cl"></b></div><div id="grid"></div></div>
 <div class="v" id="K" hidden>
 <div class="dkhead"><label class="dkn">デッキ名<input id="dnm" placeholder="デッキに名前をつける" maxlength="30"></label><span class="dkc"><b id="dc"></b></span></div>
@@ -547,7 +588,7 @@ const selDeck=()=>{const v=$('#bdk').value||'cur';return v=='cur'?deck:v[0]=='s'
 [1,2].forEach(k=>{$('#st'+k).onclick=()=>{deck={...STARTERS[k-1].d};ls.s('dmdeck2',deck);ls.s('dmdeckname',STARTERS[k-1].n);list();dkr();flash(STARTERS[k-1].n+' を読み込みました')}});
 let qid=0;const qw={},dks0=[];let dks=[],busy=0;
 function dlg(s){return new Promise(res=>{const m=$('#dg');m.hidden=0;m.innerHTML=`<div class="bx"><h3 style="margin:0">${s.t}</h3><div class="its"></div><div class="row"><button id="o1">${s.ok||'決定'}</button>${s.no===null?'':`<button id="o2">${s.no||'キャンセル'}</button>`}</div></div>`;let sl=[];
-s.items.forEach(it=>{const d=E('div','it'+(it.tx?' tx':'')+(it.o=='m'?' mo':it.o=='e'?' eo':''));d.innerHTML=(it.tx?'':it.src?`<img src="${it.src}">`:it.i!=null?`<img src="${CARDS[it.i].i}">`:'<div class="bk"></div>')+`<div>${it.t||''}</div>`;d.onclick=()=>{if(sl.includes(it.u)){sl=sl.filter(x=>x!=it.u);d.classList.remove('on')}else if(sl.length<s.max){sl.push(it.u);d.classList.add('on')}};m.querySelector('.its').append(d)});
+s.items.forEach(it=>{const d=E('div','it'+(it.tx?' tx':'')+(it.o=='m'?' mo':it.o=='e'?' eo':''));d.innerHTML=(it.tx?'':it.src?`<img src="${it.src}">`:it.i!=null?`<img src="${CARDS[it.i].i}">`:'<div class="bk"></div>')+`<div class="ti">${it.t?`<b>${it.t}</b>`:''}${!it.tx&&it.i!=null&&CARDS[it.i]?chips(CARDS[it.i].v)+'コスト'+CARDS[it.i].c:''}</div>`;d.onclick=()=>{if(sl.includes(it.u)){sl=sl.filter(x=>x!=it.u);d.classList.remove('on')}else if(sl.length<s.max){sl.push(it.u);d.classList.add('on')}};m.querySelector('.its').append(d)});
 $('#o1').onclick=()=>{if(sl.length<(s.min||0))return flash((s.min)+'枚選んでください');m.hidden=1;res(sl.length||!s.items.length?sl:null)};const o2=$('#o2');if(o2)o2.onclick=()=>{m.hidden=1;res(null)}})}
 const ASK=(p,s)=>{if(p==me)return dlg(s);send();return new Promise(r=>{const id=++qid;qw[id]=r;conn.send({t:'q',id,s})})};
 const mk=id=>new Promise((res,rej)=>{peer=new Peer(id);peer.on('open',res);peer.on('error',e=>{$('#cs').textContent=e.type=='peer-unavailable'?'その番号の部屋が見つかりません':'接続エラー: '+e.type;rej(e)})});
@@ -656,5 +697,29 @@ new MutationObserver(()=>{
 const g=document.getElementById('bd');
 const f=()=>['pop','depth'].forEach(i=>document.getElementById(i).media=!v.hidden&&!g.hidden?'not all':'all');
 const m=new MutationObserver(f);[v,g].forEach(e=>m.observe(e,{attributes:true,attributeFilter:['hidden']}));f()})();
+</script>
+<script>
+(function(){
+const K='dmsleeve',R=document.documentElement,$=q=>document.querySelector(q);
+const ap=u=>{if(u)R.style.setProperty('--back','url("'+u+'")');else R.style.removeProperty('--back')};
+const get=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
+ap(get());
+const msg=t=>{$('#sms').textContent=t||''};
+$('#slvb').onclick=()=>{msg('');$('#slv').hidden=0};
+$('#scl').onclick=()=>{$('#slv').hidden=1};
+$('#slv').addEventListener('click',e=>{if(e.target.id=='slv')$('#slv').hidden=1});
+$('#srs').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}ap('');msg('初期のスリーブに戻しました')};
+$('#sfi').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ if(!/^image\//.test(f.type))return msg('画像ファイルを選んでください');
+ const rd=new FileReader();rd.onerror=()=>msg('読み込みに失敗しました');
+ rd.onload=()=>{const im=new Image();im.onerror=()=>msg('この画像は読み込めませんでした');
+  im.onload=()=>{const W=520,H=Math.round(W*1816/1300),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+   const sc=Math.max(W/im.width,H/im.height),w=im.width*sc,h=im.height*sc;g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+   let u;try{u=c.toDataURL('image/jpeg',.88)}catch(x){return msg('この画像は使えませんでした')}
+   try{localStorage.setItem(K,u);msg('スリーブを設定しました')}catch(x){msg('保存できませんでしたが、今回だけ反映します')}
+   ap(u)};
+  im.src=rd.result};
+ rd.readAsDataURL(f)};
+})();
 </script>
 </body></html>
