@@ -279,20 +279,18 @@ img{-webkit-user-drag:none}
  #bm{--tilt:8deg;padding:4px 2px 0}
  .mat{width:100%;padding:6px;border-radius:14px;box-shadow:0 0 0 5px #151515,0 14px 0 4px #000,0 30px 30px -8px #000a}
  .z-oh{overflow-x:auto;--cw:44px;--ch:62px}
- #sd{padding-bottom:calc(150px + env(safe-area-inset-bottom));box-shadow:none}
+ #sd{padding-bottom:calc(330px + env(safe-area-inset-bottom));box-shadow:none}
  #bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#151515f2;box-shadow:0 -6px 16px #0008;max-height:38vh;overflow:auto}
  #bar:not(:has(button)){display:none}
  #bar .row{display:contents}
  #sd #bar button:not(.mini){flex:1 1 calc(50% - 8px);min-height:48px;font-size:16px;margin:0}
  #sd #bar #b2{order:9;flex:1 1 100%;padding:10px 16px;font-size:16px}
- #sd #bar #pv{order:-1;position:static;flex:0 0 62px;width:62px;margin:0;padding:3px;box-shadow:none;background:var(--p2);border-radius:8px;align-self:flex-start}
+ #sd #bar{max-height:54vh}
+ #sd #bar #pv{order:-1;position:static;flex:1 1 100%;width:auto;margin:0;padding:8px;background:var(--p2);border-radius:10px;box-shadow:none;max-height:min(220px,32vh);overflow-y:auto;font-size:13px;line-height:1.5}
  #sd #bar #pv:not(:has(img)){display:none}
- #sd #bar #pv>*:not(img){display:none}
- #sd #bar #pv:has(img)::after{content:'拡大';display:block;text-align:center;font-size:10px;color:var(--mu);margin-top:2px}
- #sd #bar #pv.x{position:fixed;left:4vw;right:4vw;top:calc(60px + env(safe-area-inset-top));width:auto;flex:none;max-height:56dvh;overflow:auto;padding:12px;z-index:45;box-shadow:0 12px 34px #000b}
- #sd #bar #pv.x>*:not(img){display:block}
- #sd #bar #pv.x img{width:min(250px,62%);display:block;margin:0 auto 8px}
- #sd #bar #pv.x::after{content:'タップで閉じる'}
+ #sd #bar #pv img{float:left;width:min(116px,31vw);margin:0 10px 4px 0;border-radius:4.2%/3%;box-shadow:0 3px 8px #0006}
+ #sd #bar #pv::after{content:'';display:block;clear:both}
+ #sd #bar #pv .fx{font-size:12px}
  #sd #lg{max-height:180px}
  #ts{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
 }
@@ -741,7 +739,7 @@ function ce(c,p,k){const e=E('div','c'+(c.t?' t':'')+(sel==c.u?' s':'')),v=vis(c
 e.dataset.u=c.u;e.dataset.p=p;e.dataset.k=k;e.draggable=p==me&&(k=='hand'||k=='sp'||(k=='bz'&&crt(c)&&!c.t));if(v){const im=new Image();im.src=D(c).i;e.append(im)}else e.classList.add('b');
 if(c.under&&c.under.length)e.append(E('i','',c.under.length+'枚下'));if(k=='bz'&&crt(c))e.append(E('i','bp',pw(c)));if(c.s&&k=='bz')e.append(E('i','bs','酔'));
 e.onclick=()=>{if(k=='gr'&&S.p[p].gr.length>1)return dlg({t:(p==me?'自分':'相手')+'の墓地',items:S.p[p].gr.map(x=>({u:x.u,i:x.i,t:N(x)})),max:1,ok:'選択',no:'閉じる'}).then(s=>{if(s){sel=s[0];render()}});sel=sel==c.u?null:c.u;render()};
-e.onmouseenter=()=>{if(v){hov=c;pv()}};e.onmouseleave=()=>{hov=null;pv()};return e}
+e.onmouseenter=()=>{if(v&&!matchMedia('(hover:none)').matches){hov=c;pv()}};e.onmouseleave=()=>{if(!matchMedia('(hover:none)').matches){hov=null;pv()}};return e}
 function pv(){const sf=sel!=null&&mm(sel),c=hov||(sf&&vis(sf.c,sf.p,sf.z)?sf.c:null);if(!hov&&sf&&!c){$('#pv').innerHTML='<div style="color:var(--mu);padding:8px 0">裏向きのカード（中身は見られません）</div>';return}const d0=c&&CARDS[c.i];if(d0&&d0.tw&&c.sd==null){$('#pv').innerHTML=[...new Set(d0.tw.map(s=>s.i))].map(s=>`<img src="${s}">`).join('')+d0.tw.map(s=>`<div><b>${s.n}</b> ${chips(s.v)} ${s.k} コスト${s.c} パワー${s.p}<div class="fx">${s.e}</div></div>`).join('');return}$('#pv').innerHTML=c?`<img src="${D(c).i}"><b>${N(c)}</b> ${chips(D(c).v)}<div style="color:var(--mu)">${D(c).k} コスト${D(c).c} パワー${crt(c)?pw(c):'-'} / ${race(c).join('/')}</div><div class="fx">${T(c)}</div>`:''}
 let manual=0,tl=1,lastEv=null,cq=[],cbusy=0;
 function pump(){if(!S.evs)return;if(lastEv===null){lastEv=S.eid||0;return}for(const e of S.evs)if(e.id>lastEv){lastEv=e.id;cq.push(e)}if(cq.length>6)cq=cq.slice(-6);if(!cbusy)nextCI()}
@@ -853,7 +851,7 @@ window.refreshSlv();
 (function(){
 const $=q=>document.querySelector(q),sd=$('#sd'),ac=$('#ac'),b2=$('#b2');
 if(sd&&ac&&b2&&b2.parentElement){const bar=document.createElement('div');bar.id='bar';const r=b2.parentElement;sd.insertBefore(bar,r);bar.append(r,ac,$('#pv'))}
-const pv=$('#pv');if(pv){pv.addEventListener('click',()=>{if(matchMedia('(max-width:800px)').matches)pv.classList.toggle('x')});document.addEventListener('click',e=>{if(pv.classList.contains('x')&&!pv.contains(e.target))pv.classList.remove('x')})}
+
 })();
 </script>
 </body></html>
