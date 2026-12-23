@@ -6073,13 +6073,8 @@ function clearSel() {
   pv(); // 中身を空にする
   if (S) render()
 }
-// 詳細・カード・ボタン・各種ウィンドウ以外を押したら解除（3Dの盤面は onClick 側で判定）
-document.addEventListener('click', e => {
-  const t = e.target;
-  if (!S || document.querySelector('#B').hidden || !t.closest) return;
-  if (t.closest('#pv,.c,#g3,#g3z,button,input,select,textarea,a,#ov,#md,#dg,#ci')) return;
-  clearSel()
-}, true);
+// 詳細を押したら閉じて選択解除
+document.querySelector('#pv').addEventListener('click', clearSel);
 
 function pv() {
   const sf = sel != null && mm(sel),
@@ -7509,8 +7504,7 @@ fillDk();
     if (s.w === lastW && s.h === lastH) return;
     lastW = s.w;
     lastH = s.h;
-    // スマホは詳細表示で盤面が縮んでも、縦長/横長の並びを変えない
-    var nm = (innerWidth <= 800 ? innerWidth / innerHeight : s.w / Math.max(1, s.h)) >= 1.25 ? 'wide' : 'tall';
+    var nm = (s.w / Math.max(1, s.h)) >= 1.25 ? 'wide' : 'tall';
     if (nm !== mode) {
       mode = nm;
       paintTable(mode);
@@ -7610,10 +7604,7 @@ fillDk();
       return
     }
     var u = pickAt(ndc(e));
-    if (u === null) {
-      clearSel(); // 何もない所をタップしたら選択解除
-      return
-    }
+    if (u === null) return;
     var el = domEl(u);
     if (el) el.click()
   }
@@ -8024,28 +8015,6 @@ fillDk();
       if (e) e.classList.toggle('turn', on && S.win == null);
     });
   }).observe(bm, { childList: true });
-})();
-</script>
-<style>
-/* スマホの3D対戦：下の操作欄（カード詳細）の高さぶん、盤面を上に縮める */
-@media(max-width:800px) {
-  body.g3 #g3 {
-    bottom: var(--barh, 124px);
-    height: calc(100% - var(--hh, 48px) - var(--barh, 124px));
-  }
-  body.g3 #g3z {
-    bottom: calc(var(--barh, 124px) + 8px);
-  }
-}
-</style>
-<script>
-(() => {
-  const bar = document.getElementById('bar');
-  if (!bar || !window.ResizeObserver) return;
-  new ResizeObserver(() => {
-    const r = bar.getBoundingClientRect();
-    if (r.height) document.body.style.setProperty('--barh', Math.max(0, innerHeight - r.top) + 'px');
-  }).observe(bar);
 })();
 </script>
 </body></html>
