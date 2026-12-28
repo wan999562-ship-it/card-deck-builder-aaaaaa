@@ -3671,6 +3671,13 @@ async function pay(p, n) {
   return true
 }
 async function enter(p, c, o = {}) {
+  // D2フィールドは盤面全体で1枚だけ：新しく出たら、前からあるものは墓地へ
+  if (D(c).k === 'D2フィールド') {
+    for (const f of [...bz(0), ...bz(1)].filter(f => f.u !== c.u && D(f).k === 'D2フィールド')) {
+      L('D2フィールドの張り替え：' + N(f) + 'を墓地へ');
+      await toGr(f)
+    }
+  }
   const x = sx(c).on || {};
   if ((o.sum && x.summon) || x.enter) CI(p, '効果発動', N(c), c);
   if (o.sum && x.summon) await x.summon({
@@ -3930,7 +3937,10 @@ async function attack(c, pre) {
     flash('攻撃できません');
     return
   }
-  if (cc == 2 && !confirm('召喚酔い中です。攻撃しますか？')) return;
+  if (cc == 2) {
+    flash('召喚酔い中なので攻撃できません');
+    return
+  }
   const O_ = Pz(O(p)),
     au = hasK(c, 'MF') || c.au || (sx(c).self && sx(c).self.au);
   const tg = O_.bz.filter(x => crt(x) && (x.t || au) && !x.nb && !(hasK(x, 'FL') && !hasK(c, 'FL')) && !/このクリーチャーは、?攻撃されない/.test(T(x)));
