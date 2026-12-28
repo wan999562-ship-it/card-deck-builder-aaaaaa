@@ -3351,6 +3351,14 @@ const L = m => {
     return a
   };
 const ask = (p, s) => ASK(p, s);
+/* 場やマナのカードは、タップ状態と左からの順番を添える */
+const place = c => {
+  for (const z of [bz(ow(c)), Pz(ow(c)).mana]) {
+    const i = z.indexOf(c);
+    if (i >= 0) return '（左から' + (i + 1) + '番目・' + (c.t ? 'タップ中' : '未タップ') + '）'
+  }
+  return ''
+};
 const pick = async (p, t, cs, max = 1, o = {}) => {
   if (!cs.length) return [];
   const r = await ask(p, {
@@ -3358,7 +3366,8 @@ const pick = async (p, t, cs, max = 1, o = {}) => {
     items: cs.map(c => ({
       u: c.u,
       i: o.back ? null : c.i,
-      t: (ow(c) == p ? '【自分】' : '【相手】') + (o.back ? '' : N(c)),
+      t: (ow(c) == p ? '【自分】' : '【相手】') + (o.back ? '' : N(c)) + (o.back ? '' : place(c)),
+      tp: !!c.t && !o.back,
       o: ow(c) == p ? 'm' : 'e'
     })),
     max,
@@ -5765,7 +5774,7 @@ function dlg(s) {
     m.innerHTML = `<div class="bx"><h3 style="margin:0">${s.t}</h3><div class="its"></div><div class="row"><button id="o1">${s.ok||'決定'}</button>${s.no===null?'':`<button id="o2">${s.no||'キャンセル'}</button>`}</div></div>`;
     let sl = [];
     s.items.forEach(it => {
-      const d = E('div', 'it' + (it.tx ? ' tx' : '') + (it.o == 'm' ? ' mo' : it.o == 'e' ? ' eo' : ''));
+      const d = E('div', 'it' + (it.tx ? ' tx' : '') + (it.o == 'm' ? ' mo' : it.o == 'e' ? ' eo' : '') + (it.tp ? ' tp' : ''));
       d.innerHTML = (it.tx ? '' : it.src ? `<img src="${it.src}">` : it.i != null ? `<img src="${CARDS[it.i].i}">` : '<div class="bk"></div>') + `<div class="ti">${it.t?`<b>${it.t}</b>`:''}${!it.tx&&it.i!=null&&CARDS[it.i]?chips(CARDS[it.i].v)+'コスト'+CARDS[it.i].c:''}</div>`;
       d.onclick = () => {
         if (sl.includes(it.u)) {
@@ -5790,12 +5799,37 @@ function dlg(s) {
     }
   })
 }
+/* 相手が選んでいる間は「考えています」を出して操作を止める */
+function waitBox(on) {
+  let w = document.getElementById('wait');
+  if (!w) {
+    w = E('div', '');
+    w.id = 'wait';
+    w.innerHTML = '<div>相手が考えています…</div>';
+    document.body.append(w)
+  }
+  w.hidden = !on
+}
+const tell = on => conn && conn.open && conn.send({
+  t: 'wait',
+  on
+});
 const ASK = (p, s) => {
-  if (p == me) return dlg(s);
+  if (p == me) {
+    tell(1); // 自分が選んでいる間、相手側に表示する
+    return dlg(s).then(r => {
+      tell(0);
+      return r
+    })
+  }
   send();
+  waitBox(1);
   return new Promise(r => {
     const id = ++qid;
-    qw[id] = r;
+    qw[id] = v => {
+      waitBox(0);
+      r(v)
+    };
     conn.send({
       t: 'q',
       id,
@@ -5803,6 +5837,44 @@ const ASK = (p, s) => {
     })
   })
 };
+/* 再戦：2人ともデッキを選んで押したら始める */
+let rm = [];
+
+function tryRematch() {
+  if (me != 0 || !rm[0] || !rm[1]) return;
+  SLV = [okSl(rm[0].sl), okSl(rm[1].sl)];
+  applySlv();
+  conn.send({
+    t: 'sl',
+    sl: SLV
+  });
+  dks = [rm[0].d, rm[1].d];
+  rm = [];
+  start()
+}
+
+function rematch() {
+  const v = $('#rdk').value;
+  $('#bdk').value = v;
+  if (selTot() != 40) return flash('デッキは40枚にしてください（今は' + selTot() + '枚）');
+  const my = {
+    d: myDeck(),
+    sl: mySlv()
+  };
+  $('#again').disabled = true;
+  $('#rdk').disabled = true;
+  $('#rmsg').textContent = '相手を待っています…';
+  if (me == 0) {
+    rm[0] = my;
+    conn.send({
+      t: 'reok'
+    });
+    tryRematch()
+  } else conn.send({
+    t: 're',
+    ...my
+  })
+}
 const mk = id => new Promise((res, rej) => {
   peer = new Peer(id);
   peer.on('open', res);
@@ -5875,6 +5947,22 @@ function bind() {
         await resolve(m);
         return 'sent'
       })
+    } else if (m.t == 'wait') waitBox(m.on);
+    else if (m.t == 're' && me == 0) {
+      rm[1] = m;
+      const x = $('#rmsg');
+      if (x && !rm[0]) x.textContent = '相手は再戦を希望しています';
+      tryRematch()
+    } else if (m.t == 'bye') {
+      const x = $('#rmsg');
+      if (x) {
+        x.textContent = '相手は再戦しません。「再戦しない」で最初の画面に戻れます';
+        $('#again').disabled = true;
+        $('#rdk').disabled = true
+      }
+    } else if (m.t == 'reok') {
+      const x = $('#rmsg');
+      if (x && !$('#again').disabled) x.textContent = '相手は再戦を希望しています'
     } else if (m.t == 'q') dlg(m.s).then(r => conn.send({
       t: 'a',
       id: m.id,
@@ -5884,7 +5972,10 @@ function bind() {
       qw[m.id](m.r)
     }
   });
-  conn.on('close', () => flash('相手が切断しました'))
+  conn.on('close', () => {
+    waitBox(0);
+    flash('相手が切断しました')
+  })
 }
 
 function show() {
@@ -6248,7 +6339,20 @@ function render() {
   }
   const o = $('#ov');
   o.hidden = S.win == null;
-  if (S.win != null) o.innerHTML = `<div class="bx" style="text-align:center"><h2>${S.win==me?'勝利！':'敗北…'}</h2>${me==0?'<button id="again">もう一度</button>':'<div>部屋を作った側が再開できます</div>'}</div>`, me == 0 && ($('#again').onclick = start);
+  if (S.win == null) o.innerHTML = '';
+  else if (!o.querySelector('#again')) {
+    waitBox(0);
+    o.innerHTML = `<div class="bx" style="text-align:center"><h2>${S.win==me?'勝利！':'敗北…'}</h2><div>次に使うデッキ</div><select id="rdk">${$('#bdk').innerHTML}</select><button id="again">このデッキで再戦</button><button id="quit">再戦しない</button><div id="rmsg"></div></div>`;
+    $('#rdk').value = $('#bdk').value;
+    $('#again').onclick = rematch;
+    $('#quit').onclick = () => {
+      if (conn && conn.open) conn.send({
+        t: 'bye'
+      });
+      $('#quit').disabled = true;
+      setTimeout(() => location.reload(), 500) // 通知を送ってから最初の画面へ
+    }
+  }
   pump();
   setTimeout(autoStart, 350);
   requestAnimationFrame(fitSh)
@@ -8033,4 +8137,34 @@ CARDS.forEach(c => (c.tw || []).forEach((t, k) => t.dup = k > 0 && t.i === c.tw[
   }).observe(bm, { childList: true });
 })();
 </script>
+<style>
+#wait {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: grid;
+  place-items: center;
+  background: #0007;
+}
+#wait[hidden] {
+  display: none;
+}
+#wait div {
+  padding: 18px 28px;
+  border-radius: 18px;
+  background: #1b2250;
+  border: 2px solid #ffd24a;
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+<style>
+/* 選択画面：タップ中のカードは横向き＋暗め */
+#dg .it.tp img {
+  transform: rotate(90deg) scale(.72);
+  filter: brightness(.65);
+  background: transparent;
+}
+</style>
 </body></html>
